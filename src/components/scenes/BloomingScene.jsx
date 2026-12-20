@@ -1,42 +1,184 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
 const FLOWERS = [
   {
     id: 'daisy',
     name: 'daisy',
     message: "this one's for you, bub.",
-    petalColor: '#fff9eb',
-    centerColor: '#f5c75d',
-    stemHeight: 92,
+    stemHeight: 84,
+    offsetY: 8,
+    swayDuration: 4.2,
   },
   {
     id: 'tulip',
     name: 'tulip',
     message: 'hope this makes your day a little nicer.',
-    petalColor: '#f4b3b8',
-    centerColor: '#e9969e',
-    stemHeight: 106,
+    stemHeight: 98,
+    offsetY: -4,
+    swayDuration: 4.8,
   },
   {
     id: 'lavender',
     name: 'lavender',
     message: 'a tiny flower break hehe.',
-    petalColor: '#cbb7ea',
-    centerColor: '#b39cd8',
-    stemHeight: 98,
+    stemHeight: 102,
+    offsetY: -8,
+    swayDuration: 4.5,
   },
   {
     id: 'buttercup',
     name: 'buttercup',
     message: 'you deserve little happy things too.',
-    petalColor: '#fde28a',
-    centerColor: '#f3b652',
-    stemHeight: 88,
+    stemHeight: 82,
+    offsetY: 6,
+    swayDuration: 5.1,
   },
 ];
 
+function FlowerIllustration({ id, stemHeight, delay, prefersReduced }) {
+  const topY = 38;
+  const bottomY = stemHeight + 44;
+
+  return (
+    <svg
+      width="78"
+      height={bottomY + 8}
+      viewBox={`0 0 78 ${bottomY + 8}`}
+      fill="none"
+      style={{ overflow: 'visible' }}
+    >
+      {/* Soft ground tuft */}
+      <ellipse cx="39" cy={bottomY + 2} rx="14" ry="4" fill="#6b965d" opacity="0.35" />
+
+      {/* Stem */}
+      <motion.path
+        d={`M39 ${bottomY} Q42 ${(bottomY + topY) / 2} 39 ${topY}`}
+        stroke="#649159"
+        strokeWidth="4"
+        strokeLinecap="round"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ delay, duration: 0.65, ease: 'easeOut' }}
+      />
+
+      {/* Leaves */}
+      <motion.path
+        d={`M39 ${bottomY - 18} Q20 ${bottomY - 32} 22 ${bottomY - 14} Q30 ${bottomY - 8} 39 ${bottomY - 18}`}
+        fill="#82b073"
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: delay + 0.35, duration: 0.45, ease: 'easeOut' }}
+        style={{ transformOrigin: `39px ${bottomY - 18}px` }}
+      />
+      <motion.path
+        d={`M39 ${bottomY - 28} Q58 ${bottomY - 42} 56 ${bottomY - 24} Q48 ${bottomY - 18} 39 ${bottomY - 28}`}
+        fill="#72a064"
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: delay + 0.45, duration: 0.45, ease: 'easeOut' }}
+        style={{ transformOrigin: `39px ${bottomY - 28}px` }}
+      />
+
+      {/* Distinct Flower Head */}
+      <motion.g
+        transform={`translate(39, ${topY})`}
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{
+          delay: delay + 0.55,
+          type: 'spring',
+          stiffness: 220,
+          damping: 15,
+        }}
+      >
+        <motion.g
+          animate={prefersReduced ? {} : { rotate: [-2.5, 2.5, -2.5] }}
+          transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {id === 'daisy' && (
+            <>
+              {Array.from({ length: 10 }, (_, i) => i * 36).map((deg) => (
+                <ellipse
+                  key={deg}
+                  cx="0"
+                  cy="-14"
+                  rx="5.2"
+                  ry="12"
+                  fill="#fffaf0"
+                  stroke="rgba(60,52,46,0.08)"
+                  strokeWidth="0.9"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+              <circle cx="0" cy="0" r="8.5" fill="#f5c75d" />
+              <circle cx="-2" cy="-2" r="2.2" fill="#fae19c" />
+            </>
+          )}
+
+          {id === 'tulip' && (
+            <>
+              <path
+                d="M0 10 C-15 10 -18 -8 -10 -20 C-4 -14 -2 -10 0 -18 C2 -10 4 -14 10 -20 C18 -8 15 10 0 10 Z"
+                fill="#f4adb6"
+                stroke="rgba(60,52,46,0.08)"
+                strokeWidth="1"
+              />
+              <path
+                d="M0 10 C-9 10 -11 -4 -5 -16 C-1 -10 1 -10 5 -16 C11 -4 9 10 0 10 Z"
+                fill="#f8c8ce"
+              />
+            </>
+          )}
+
+          {id === 'lavender' && (
+            <>
+              {[
+                { x: 0, y: -22, r: 5 },
+                { x: -5, y: -15, r: 4.8 },
+                { x: 5, y: -15, r: 4.8 },
+                { x: -6, y: -7, r: 5.2 },
+                { x: 6, y: -7, r: 5.2 },
+                { x: 0, y: -11, r: 5.2 },
+                { x: -4, y: 1, r: 4.8 },
+                { x: 4, y: 1, r: 4.8 },
+              ].map((bud, i) => (
+                <circle
+                  key={i}
+                  cx={bud.x}
+                  cy={bud.y}
+                  r={bud.r}
+                  fill={i % 2 === 0 ? '#cbb7ea' : '#b79ee0'}
+                />
+              ))}
+            </>
+          )}
+
+          {id === 'buttercup' && (
+            <>
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <circle
+                  key={deg}
+                  cx="0"
+                  cy="-10"
+                  r="10.5"
+                  fill="#fde184"
+                  stroke="rgba(60,52,46,0.07)"
+                  strokeWidth="0.9"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+              <circle cx="0" cy="0" r="6.5" fill="#f2b24c" />
+            </>
+          )}
+        </motion.g>
+      </motion.g>
+    </svg>
+  );
+}
+
 export default function BloomingScene({ onNext }) {
+  const prefersReduced = useReducedMotion();
   const [selectedId, setSelectedId] = useState(null);
   const [visited, setVisited] = useState(new Set());
 
@@ -63,14 +205,22 @@ export default function BloomingScene({ onNext }) {
           fontSize: 'clamp(1rem, 2.5vw, 1.15rem)',
           color: '#5d5148',
           fontWeight: 600,
-          marginBottom: '0.8rem',
+          marginBottom: '0.75rem',
         }}
       >
         tap the flowers as they bloom ♡
       </motion.p>
 
       {/* Floating message area */}
-      <div style={{ minHeight: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.2rem' }}>
+      <div
+        style={{
+          minHeight: '72px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: '1rem',
+        }}
+      >
         <AnimatePresence mode="wait">
           {activeFlower ? (
             <motion.div
@@ -110,9 +260,10 @@ export default function BloomingScene({ onNext }) {
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'center',
-          gap: 'clamp(1rem, 4vw, 2.2rem)',
-          marginBottom: '2.2rem',
-          minHeight: '160px',
+          gap: 'clamp(0.5rem, 3vw, 1.8rem)',
+          marginBottom: '2rem',
+          minHeight: '175px',
+          width: '100%',
         }}
       >
         {FLOWERS.map((flower, idx) => {
@@ -124,66 +275,34 @@ export default function BloomingScene({ onNext }) {
               type="button"
               onClick={() => handleSelect(flower.id)}
               aria-label={`Inspect ${flower.name}`}
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{ scaleY: 1, opacity: 1 }}
-              transition={{
-                delay: 0.3 + idx * 0.22,
-                duration: 0.8,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              whileHover={{ y: -8, scale: 1.08 }}
+              whileHover={{ y: -6, scale: 1.06 }}
               whileTap={{ scale: 0.94 }}
               style={{
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                transformOrigin: 'bottom center',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                transform: `translateY(${flower.offsetY}px)`,
                 filter: isSelected
-                  ? 'drop-shadow(0 10px 16px rgba(244, 198, 104, 0.5))'
-                  : 'drop-shadow(0 6px 10px rgba(60, 52, 46, 0.1))',
+                  ? 'drop-shadow(0 10px 18px rgba(244, 198, 104, 0.55))'
+                  : 'drop-shadow(0 6px 10px rgba(60, 52, 46, 0.08))',
               }}
             >
-              <svg width="64" height={flower.stemHeight + 44} viewBox={`0 0 64 ${flower.stemHeight + 44}`} fill="none">
-                {/* Stem */}
-                <path
-                  d={`M32 ${flower.stemHeight + 40} Q35 ${flower.stemHeight / 2 + 24} 32 34`}
-                  stroke="#68955e"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-                {/* Leaf */}
-                <path
-                  d={`M32 ${flower.stemHeight + 6} Q48 ${flower.stemHeight - 6} 46 ${flower.stemHeight + 10} Q39 ${flower.stemHeight + 16} 32 ${flower.stemHeight + 6}`}
-                  fill="#83b075"
-                />
-                {/* Bloom */}
-                <g transform="translate(32, 30)">
-                  {[0, 60, 120, 180, 240, 300].map((deg) => (
-                    <ellipse
-                      key={deg}
-                      cx="0"
-                      cy="-13"
-                      rx="8"
-                      ry="12"
-                      fill={flower.petalColor}
-                      stroke="rgba(60,52,46,0.08)"
-                      strokeWidth="1"
-                      transform={`rotate(${deg})`}
-                    />
-                  ))}
-                  <circle cx="0" cy="0" r="8" fill={flower.centerColor} />
-                </g>
-              </svg>
+              <FlowerIllustration
+                id={flower.id}
+                stemHeight={flower.stemHeight}
+                delay={0.2 + idx * 0.2}
+                prefersReduced={prefersReduced}
+              />
               <span
                 style={{
-                  marginTop: '0.25rem',
+                  marginTop: '0.35rem',
                   fontSize: '0.78rem',
                   fontWeight: 700,
                   color: isVisited ? '#537a4e' : '#7a6c61',
-                  opacity: isVisited ? 1 : 0.75,
+                  opacity: isVisited ? 1 : 0.78,
                 }}
               >
                 {isVisited ? `✓ ${flower.name}` : flower.name}
@@ -199,7 +318,7 @@ export default function BloomingScene({ onNext }) {
         onClick={onNext}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.3 }}
+        transition={{ delay: 1.25 }}
         whileHover={{ scale: 1.04, y: -2 }}
         whileTap={{ scale: 0.96 }}
       >
