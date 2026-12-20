@@ -225,6 +225,13 @@ export default function BouquetScene({ onNext }) {
               <ellipse cx="115" cy="185" rx="13" ry="7.5" fill="#f5b8b8" transform="rotate(-20 115 185)" />
               <ellipse cx="145" cy="185" rx="13" ry="7.5" fill="#f5b8b8" transform="rotate(20 145 185)" />
               <circle cx="130" cy="186" r="5.5" fill="#e6929a" />
+              {/* Little gift tag */}
+              <g transform="translate(148, 198) rotate(12)">
+                <rect x="0" y="0" width="32" height="16" rx="4" fill="#fffdf7" stroke="#e2cfa9" strokeWidth="1.2" />
+                <text x="16" y="11" textAnchor="middle" fontSize="7.5" fill="#6b5e55" fontFamily="Caveat, cursive">
+                  for you ♡
+                </text>
+              </g>
             </motion.g>
           </motion.g>
 

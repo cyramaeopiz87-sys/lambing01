@@ -94,7 +94,9 @@ export default function SunsetScene({ onReplay }) {
       >
         <svg viewBox="0 0 260 175" fill="none" style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
           {/* Warm rim-light halo behind both characters */}
-          <ellipse cx="130" cy="115" rx="95" ry="50" fill="rgba(255, 214, 150, 0.18)" />
+          <ellipse cx="130" cy="115" rx="95" ry="50" fill="rgba(255, 214, 150, 0.22)" />
+          {/* Soft meadow ground shadow */}
+          <ellipse cx="128" cy="162" rx="76" ry="8" fill="rgba(72, 52, 42, 0.16)" />
 
           {/* GIRL (Left, back facing viewer, looking at sunset) */}
           <g transform="translate(86, 38)">
