@@ -1,40 +1,43 @@
 import React, { useState } from 'react';
-import FloatingDecorations from './components/FloatingDecorations';
-import GardenNav from './components/GardenNav';
-import PageOneHello from './components/PageOneHello';
-import PageTwoGarden from './components/PageTwoGarden';
-import PageThreeSilly from './components/PageThreeSilly';
-import PageFourMachine from './components/PageFourMachine';
-import PageFiveGifts from './components/PageFiveGifts';
-import PageSixBreak from './components/PageSixBreak';
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import GardenBackdrop from './components/GardenBackdrop';
+import OpeningScene from './components/scenes/OpeningScene';
+import EnvelopeScene from './components/scenes/EnvelopeScene';
+import BloomingScene from './components/scenes/BloomingScene';
+import InterruptionScene from './components/scenes/InterruptionScene';
+import BouquetScene from './components/scenes/BouquetScene';
+import SunsetScene from './components/scenes/SunsetScene';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('hello');
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'hello':
-        return <PageOneHello onStart={() => setCurrentPage('garden')} />;
-      case 'garden':
-        return <PageTwoGarden />;
-      case 'silly':
-        return <PageThreeSilly />;
-      case 'machine':
-        return <PageFourMachine />;
-      case 'gifts':
-        return <PageFiveGifts />;
-      case 'break':
-        return <PageSixBreak />;
-      default:
-        return <PageOneHello onStart={() => setCurrentPage('garden')} />;
-    }
-  };
+  const [scene, setScene] = useState('opening');
 
   return (
-    <div className="app-shell">
-      <FloatingDecorations />
-      <main>{renderPage()}</main>
-      <GardenNav currentPage={currentPage} onNavigate={setCurrentPage} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="garden-world">
+        <GardenBackdrop scene={scene} />
+        <div className="paper-grain" aria-hidden="true" />
+
+        <AnimatePresence mode="wait">
+          {scene === 'opening' && (
+            <OpeningScene key="opening" onNext={() => setScene('envelope')} />
+          )}
+          {scene === 'envelope' && (
+            <EnvelopeScene key="envelope" onNext={() => setScene('blooming')} />
+          )}
+          {scene === 'blooming' && (
+            <BloomingScene key="blooming" onNext={() => setScene('interruption')} />
+          )}
+          {scene === 'interruption' && (
+            <InterruptionScene key="interruption" onNext={() => setScene('bouquet')} />
+          )}
+          {scene === 'bouquet' && (
+            <BouquetScene key="bouquet" onNext={() => setScene('sunset')} />
+          )}
+          {scene === 'sunset' && (
+            <SunsetScene key="sunset" onReplay={() => setScene('opening')} />
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }
