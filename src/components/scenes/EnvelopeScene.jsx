@@ -94,7 +94,7 @@ export default function EnvelopeScene({ onNext }) {
             boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
             border: '1px solid rgba(141,169,140,0.35)',
             opacity: 0,
-            zIndex: 2,
+            zIndex: opened ? 5 : 2,
           }}
         >
           <p
