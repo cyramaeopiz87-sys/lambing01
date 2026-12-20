@@ -1,43 +1,65 @@
 import React, { useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
-import GardenBackdrop from './components/GardenBackdrop';
+import { Volume2, VolumeX } from 'lucide-react';
+import WorldBackdrop from './components/WorldBackdrop';
 import OpeningScene from './components/scenes/OpeningScene';
 import EnvelopeScene from './components/scenes/EnvelopeScene';
-import BloomingScene from './components/scenes/BloomingScene';
-import InterruptionScene from './components/scenes/InterruptionScene';
-import BouquetScene from './components/scenes/BouquetScene';
-import SunsetScene from './components/scenes/SunsetScene';
+import BloomingGardenScene from './components/scenes/BloomingGardenScene';
+import BubbaQuestScene from './components/scenes/BubbaQuestScene';
+import VirtualBouquetScene from './components/scenes/VirtualBouquetScene';
+import SunsetFinaleScene from './components/scenes/SunsetFinaleScene';
+import { soundEngine } from './utils/soundEngine';
 
 export default function App() {
   const [scene, setScene] = useState('opening');
+  const [muted, setMuted] = useState(false);
+  const [butterfliesPaused, setButterfliesPaused] = useState(false);
+
+  const handleEnterWorld = () => {
+    soundEngine.startAmbientMusic();
+    setScene('envelope');
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    soundEngine.setMuted(next);
+  };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="garden-world">
-        <GardenBackdrop scene={scene} />
-        <div className="paper-grain" aria-hidden="true" />
+    <div className="world-root">
+      <WorldBackdrop scene={scene} butterfliesPaused={butterfliesPaused} />
 
-        <AnimatePresence mode="wait">
-          {scene === 'opening' && (
-            <OpeningScene key="opening" onNext={() => setScene('envelope')} />
-          )}
-          {scene === 'envelope' && (
-            <EnvelopeScene key="envelope" onNext={() => setScene('blooming')} />
-          )}
-          {scene === 'blooming' && (
-            <BloomingScene key="blooming" onNext={() => setScene('interruption')} />
-          )}
-          {scene === 'interruption' && (
-            <InterruptionScene key="interruption" onNext={() => setScene('bouquet')} />
-          )}
-          {scene === 'bouquet' && (
-            <BouquetScene key="bouquet" onNext={() => setScene('sunset')} />
-          )}
-          {scene === 'sunset' && (
-            <SunsetScene key="sunset" onReplay={() => setScene('opening')} />
-          )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+      <button
+        type="button"
+        className="audio-toggle"
+        onClick={toggleMute}
+        aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+        title={muted ? 'Unmute audio' : 'Mute audio'}
+      >
+        {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+      </button>
+
+      <main className="world-stage">
+        {scene === 'opening' && <OpeningScene onEnter={handleEnterWorld} />}
+        {scene === 'envelope' && (
+          <EnvelopeScene onNext={() => setScene('garden')} />
+        )}
+        {scene === 'garden' && (
+          <BloomingGardenScene onNext={() => setScene('quest')} />
+        )}
+        {scene === 'quest' && (
+          <BubbaQuestScene
+            onPauseButterflies={setButterfliesPaused}
+            onComplete={() => setScene('bouquet')}
+          />
+        )}
+        {scene === 'bouquet' && (
+          <VirtualBouquetScene onNext={() => setScene('sunset')} />
+        )}
+        {scene === 'sunset' && (
+          <SunsetFinaleScene onRestart={() => setScene('opening')} />
+        )}
+      </main>
+    </div>
   );
 }

@@ -1,57 +1,88 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { Sparkles } from 'lucide-react';
 
-export default function OpeningScene({ onNext }) {
+export default function OpeningScene({ onEnter }) {
+  const containerRef = useRef(null);
+  const titleRef = useRef(null);
+  const subRef = useRef(null);
+  const btnRef = useRef(null);
+
+  useEffect(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.fromTo(
+      titleRef.current,
+      { opacity: 0, y: 28, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1, duration: 1.1 }
+    )
+      .fromTo(
+        subRef.current,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.8 },
+        '-=0.5'
+      )
+      .fromTo(
+        btnRef.current,
+        { opacity: 0, y: 16, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7 },
+        '-=0.4'
+      );
+  }, []);
+
   return (
-    <motion.section
-      className="scene-stage"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16, transition: { duration: 0.55, ease: 'easeInOut' } }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      ref={containerRef}
+      style={{
+        textAlign: 'center',
+        maxWidth: '520px',
+        padding: '20px',
+      }}
     >
-      <motion.h1
-        className="handwritten"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25, duration: 0.85, ease: 'easeOut' }}
+      <div
         style={{
-          fontSize: 'clamp(2.8rem, 7vw, 4.4rem)',
-          fontWeight: 700,
-          color: '#3c342e',
-          lineHeight: 1.1,
-          marginBottom: '0.65rem',
+          fontSize: '2.6rem',
+          marginBottom: '10px',
+          filter: 'drop-shadow(0 4px 10px rgba(47,72,55,0.12))',
+        }}
+        aria-hidden="true"
+      >
+        🌿🌷🌻
+      </div>
+
+      <h1
+        ref={titleRef}
+        style={{
+          fontSize: 'clamp(3rem, 8vw, 4.4rem)',
+          color: 'var(--forest)',
+          lineHeight: 1.08,
+          marginBottom: '12px',
+          textShadow: '0 2px 18px rgba(252, 247, 238, 0.9)',
         }}
       >
         heyyy bubba ♡
-      </motion.h1>
+      </h1>
 
-      <motion.p
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.8, ease: 'easeOut' }}
+      <p
+        ref={subRef}
         style={{
-          fontSize: 'clamp(1.05rem, 2.6vw, 1.25rem)',
-          color: '#5d5148',
-          marginBottom: '2.2rem',
+          fontSize: '1.18rem',
+          color: 'var(--ink-muted)',
+          marginBottom: '30px',
           fontWeight: 600,
         }}
       >
         i made a little something for you hehe.
-      </motion.p>
+      </p>
 
-      <motion.button
+      <button
+        ref={btnRef}
         type="button"
-        className="soft-btn"
-        onClick={onNext}
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.15, duration: 0.6, ease: 'easeOut' }}
-        whileHover={{ scale: 1.05, y: -2 }}
-        whileTap={{ scale: 0.96 }}
+        className="story-btn"
+        onClick={onEnter}
       >
+        <Sparkles size={18} />
         <span>come see!</span>
-      </motion.button>
-    </motion.section>
+      </button>
+    </div>
   );
 }
