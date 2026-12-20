@@ -81,17 +81,18 @@ function FlowerIllustration({ id, stemHeight, delay, prefersReduced }) {
       />
 
       {/* Distinct Flower Head */}
-      <motion.g
-        transform={`translate(39, ${topY})`}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{
-          delay: delay + 0.55,
-          type: 'spring',
-          stiffness: 220,
-          damping: 15,
-        }}
-      >
+      <g transform={`translate(39, ${topY})`}>
+        <motion.g
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{
+            delay: delay + 0.55,
+            type: 'spring',
+            stiffness: 220,
+            damping: 15,
+          }}
+          style={{ transformOrigin: '0px 0px' }}
+        >
         <motion.g
           animate={prefersReduced ? {} : { rotate: [-2.5, 2.5, -2.5] }}
           transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
@@ -172,7 +173,8 @@ function FlowerIllustration({ id, stemHeight, delay, prefersReduced }) {
             </>
           )}
         </motion.g>
-      </motion.g>
+        </motion.g>
+      </g>
     </svg>
   );
 }
