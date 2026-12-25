@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles, X } from 'lucide-react';
 import { soundEngine } from '../../utils/soundEngine';
 
 function SunsetCharacters({ prefersReduced }) {
@@ -79,6 +79,31 @@ export default function SunsetFinaleScene({ onRestart }) {
   const prefersReduced = useReducedMotion();
   const [staying, setStaying] = useState(false);
   const [secretFound, setSecretFound] = useState(false);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const closeLetterRef = useRef(null);
+  const wishedTriggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!letterOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const trigger = wishedTriggerRef.current;
+    document.body.style.overflow = 'hidden';
+    closeLetterRef.current?.focus();
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setLetterOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleEscape);
+      trigger?.focus();
+    };
+  }, [letterOpen]);
+
+  const closeLetter = () => setLetterOpen(false);
 
   const handleSecretStar = () => {
     if (secretFound) return;
@@ -263,6 +288,93 @@ and whenever you need a little break, you can always come back here. ♡`}
           >
             <RotateCcw size={16} /> visit the garden again
           </button>
+          <motion.button
+            type="button"
+            ref={wishedTriggerRef}
+            className="wished-trigger"
+            onClick={() => setLetterOpen(true)}
+            whileHover={prefersReduced ? undefined : { y: -1 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+            aria-haspopup="dialog"
+          >
+            i wished ♡
+          </motion.button>
+        </motion.div>
+      )}
+
+      {letterOpen && (
+        <motion.div
+          className="wished-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wished-letter-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.9, ease: 'easeOut' }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setLetterOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            ref={closeLetterRef}
+            className="wished-close"
+            onClick={closeLetter}
+            aria-label="Close letter and return to the sunset"
+          >
+            <X size={15} />
+            <span>back to sunset</span>
+          </button>
+
+          <motion.article
+            className="wished-letter"
+            initial={{ opacity: 0, y: prefersReduced ? 0 : 22, scale: prefersReduced ? 1 : 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              duration: prefersReduced ? 0.01 : 1.05,
+              delay: prefersReduced ? 0 : 0.28,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <div className="wished-letter-light" aria-hidden="true" />
+            <span className="wished-ornament wished-ornament-left" aria-hidden="true">❦</span>
+            <span className="wished-ornament wished-ornament-right" aria-hidden="true">❦</span>
+
+            <header className="wished-letter-header">
+              <Sparkles size={15} aria-hidden="true" />
+              <h2 id="wished-letter-title">i wished</h2>
+            </header>
+
+            <div className="wished-letter-copy handwritten">
+              <p>My biggest concern was that I lied. At first, I thought all I felt was guilt. But then I realized it wasn't just that. It was regret, too.</p>
+
+              <p>You changed me in ways I never thought someone could. Ever since I met you, I wanted to change the lies and make things real. I started wondering about all the what-ifs. But every time I thought about them, I thought of you.</p>
+
+              <p>I don't want to prioritize how I feel anymore, but rather how you'll be. I don't want to stay when I know you could have someone better, someone way better. You deserve that.</p>
+
+              <p>But perhaps my deepest regret is that I never got to tell you what I felt, too.</p>
+
+              <p>I don't want you to hesitate or doubt yourself. You're a good person, and I hope you never stop being that way.</p>
+
+              <p>So, if you ever come here again and visit this little garden, let me finally tell you what I never got to say.</p>
+
+              <p className="wished-emphasis">I wish I had made it real. I was catching feelings, too.</p>
+
+              <p>But now, I'm happy for you. You've become stronger, and I know you'll be fine. I know you'll keep smiling.</p>
+
+              <p>I just wanted to tell you this one last time: go and live your life the way you want to. Every bit of that happiness is something you deserve.</p>
+
+              <p>Be happy. Find your peace.</p>
+
+              <p>Thank you for everything.</p>
+
+              <p>I finally understood a little more about what it means to love someone.</p>
+            </div>
+
+            <footer className="wished-letter-footer">
+              thank you for being part of my story.
+            </footer>
+          </motion.article>
         </motion.div>
       )}
     </div>
